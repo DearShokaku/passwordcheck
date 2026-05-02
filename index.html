@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>强密码生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .password-display {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 16px 50px 16px 16px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            background: #f9f9f9;
+            transition: border-color 0.3s;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .copy-btn:hover {
+            color: #667eea;
+        }
+
+        .copy-btn.copied {
+            color: #4CAF50;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .length-control {
+            margin-bottom: 25px;
+        }
+
+        .length-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .length-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        }
+
+        .character-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .checkmark {
+            height: 22px;
+            width: 22px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-right: 10px;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .option input:checked ~ .checkmark {
+            background-color: #667eea;
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 7px;
+            top: 3px;
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .option input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .option-text {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .strength-section {
+            margin-bottom: 25px;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .strength-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .strength-value {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .strength-value.weak {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .strength-value.medium {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .strength-value.strong {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .strength-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .strength-bar-inner {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        .strength-bar-inner.weak {
+            background-color: #f44336;
+        }
+
+        .strength-bar-inner.medium {
+            background-color: #ff9800;
+        }
+
+        .strength-bar-inner.strong {
+            background-color: #4CAF50;
+        }
+
+        .entropy-info {
+            font-size: 12px;
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .character-options {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>强密码生成器</h1>
+        
+        <div class="password-display">
+            <input type="text" class="password-input" id="password" readonly placeholder="点击生成密码">
+            <button class="copy-btn" id="copyBtn" title="复制密码">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="strength-section">
+            <div class="strength-header">
+                <span class="strength-label">密码强度</span>
+                <span class="strength-value" id="strengthValue">未生成</span>
+            </div>
+            <div class="strength-bar">
+                <div class="strength-bar-inner" id="strengthBar"></div>
+            </div>
+            <div class="entropy-info" id="entropyInfo">熵值: 0 bits</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">密码长度</div>
+            <div class="length-control">
+                <div class="length-header">
+                    <span>长度</span>
+                    <span class="length-value" id="lengthValue">16</span>
+                </div>
+                <input type="range" min="8" max="32" value="16" class="slider" id="lengthSlider">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">字符类型</div>
+            <div class="character-options">
+                <label class="option">
+                    <input type="checkbox" id="uppercase" checked>
+                    <span class="checkmark"></span>
+                    <span class="option-text">大写字母 (A-Z)</span>
+                </label>
+                <label class="option">
+                    <input type="checkbox" id="lowercase" checked>
+                    <span class="checkmark"></span>
+                    <span class="option-text">小写字母 (a-z)</span>
+                </label>
+                <label class="option">
+                    <input type="checkbox" id="numbers" checked>
+                    <span class="checkmark"></span>
+                    <span class="option-text">数字 (0-9)</span>
+                </label>
+                <label class="option">
+                    <input type="checkbox" id="symbols" checked>
+                    <span class="checkmark"></span>
+                    <span class="option-text">特殊符号 (!@#$)</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">生成密码</button>
+    </div>
+
+    <script>
+        // 字符集
+        const UPPERCASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const LOWERCASE = 'abcdefghijklmnopqrstuvwxyz';
+        const NUMBERS = '0123456789';
+        const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+        // DOM元素
+        const passwordInput = document.getElementById('password');
+        const copyBtn = document.getElementById('copyBtn');
+        const lengthSlider = document.getElementById('lengthSlider');
+        const lengthValue = document.getElementById('lengthValue');
+        const uppercaseCheck = document.getElementById('uppercase');
+        const lowercaseCheck = document.getElementById('lowercase');
+        const numbersCheck = document.getElementById('numbers');
+        const symbolsCheck = document.getElementById('symbols');
+        const generateBtn = document.getElementById('generateBtn');
+        const strengthValue = document.getElementById('strengthValue');
+        const strengthBar = document.getElementById('strengthBar');
+        const entropyInfo = document.getElementById('entropyInfo');
+
+        // 生成密码
+        function generatePassword() {
+            const length = parseInt(lengthSlider.value);
+            let charset = '';
+            let password = '';
+            let guaranteedChars = [];
+
+            // 构建字符集并确保至少包含每个选中类型的一个字符
+            if (uppercaseCheck.checked) {
+                charset += UPPERCASE;
+                guaranteedChars.push(UPPERCASE[Math.floor(Math.random() * UPPERCASE.length)]);
+            }
+            if (lowercaseCheck.checked) {
+                charset += LOWERCASE;
+                guaranteedChars.push(LOWERCASE[Math.floor(Math.random() * LOWERCASE.length)]);
+            }
+            if (numbersCheck.checked) {
+                charset += NUMBERS;
+                guaranteedChars.push(NUMBERS[Math.floor(Math.random() * NUMBERS.length)]);
+            }
+            if (symbolsCheck.checked) {
+                charset += SYMBOLS;
+                guaranteedChars.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+            }
+
+            // 如果没有选中任何选项，默认使用小写字母
+            if (charset === '') {
+                charset = LOWERCASE;
+                guaranteedChars.push(LOWERCASE[Math.floor(Math.random() * LOWERCASE.length)]);
+            }
+
+            // 生成剩余字符
+            const remainingLength = length - guaranteedChars.length;
+            for (let i = 0; i < remainingLength; i++) {
+                const randomIndex = Math.floor(Math.random() * charset.length);
+                guaranteedChars.push(charset[randomIndex]);
+            }
+
+            // 打乱字符顺序
+            password = shuffleArray(guaranteedChars).join('');
+
+            // 显示密码
+            passwordInput.value = password;
+
+            // 更新强度
+            updateStrength(password);
+        }
+
+        // 打乱数组
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // 计算密码熵值
+        function calculateEntropy(password) {
+            if (!password || password.length === 0) return 0;
+
+            let poolSize = 0;
+            
+            // 检查包含的字符类型
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumbers = /[0-9]/.test(password);
+            const hasSymbols = /[^A-Za-z0-9]/.test(password);
+
+            if (hasUppercase) poolSize += 26;
+            if (hasLowercase) poolSize += 26;
+            if (hasNumbers) poolSize += 10;
+            if (hasSymbols) poolSize += 28; // 常见特殊符号数量
+
+            // 熵值 = 长度 * log2(字符池大小)
+            return password.length * Math.log2(poolSize || 1);
+        }
+
+        // 更新强度显示
+        function updateStrength(password) {
+            const entropy = calculateEntropy(password);
+            
+            // 确定强度等级
+            let level, percentage;
+            if (entropy < 64) {
+                level = 'weak';
+                percentage = Math.min(entropy / 64 * 33, 33);
+            } else if (entropy < 80) {
+                level = 'medium';
+                percentage = 33 + ((entropy - 64) / 16 * 34);
+            } else {
+                level = 'strong';
+                percentage = 67 + Math.min((entropy - 80) / 48 * 33, 33);
+            }
+
+            // 更新UI
+            entropyInfo.textContent = `熵值: ${entropy.toFixed(1)} bits`;
+            
+            strengthValue.className = 'strength-value ' + level;
+            strengthValue.textContent = getStrengthText(level);
+            
+            strengthBar.className = 'strength-bar-inner ' + level;
+            strengthBar.style.width = percentage + '%';
+        }
+
+        // 获取强度文本
+        function getStrengthText(level) {
+            switch (level) {
+                case 'weak': return '弱';
+                case 'medium': return '中';
+                case 'strong': return '强';
+                default: return '未知';
+            }
+        }
+
+        // 复制密码
+        async function copyPassword() {
+            const password = passwordInput.value;
+            if (!password) return;
+
+            try {
+                await navigator.clipboard.writeText(password);
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                `;
+                
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    `;
+                }, 2000);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+
+        // 事件监听器
+        lengthSlider.addEventListener('input', () => {
+            lengthValue.textContent = lengthSlider.value;
+            generatePassword();
+        });
+
+        uppercaseCheck.addEventListener('change', generatePassword);
+        lowercaseCheck.addEventListener('change', generatePassword);
+        numbersCheck.addEventListener('change', generatePassword);
+        symbolsCheck.addEventListener('change', generatePassword);
+
+        generateBtn.addEventListener('click', generatePassword);
+        copyBtn.addEventListener('click', copyPassword);
+
+        // 初始生成密码
+        generatePassword();
+    </script>
+</body>
+</html>
