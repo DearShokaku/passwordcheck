@@ -395,6 +395,32 @@
         const strengthBar = document.getElementById('strengthBar');
         const entropyInfo = document.getElementById('entropyInfo');
 
+        // 安全的随机数生成函数（使用密码学安全的伪随机数生成器）
+        function getRandomInt(max) {
+            if (max <= 0) return 0;
+            
+            // 计算需要多少字节
+            const bitsNeeded = Math.ceil(Math.log2(max));
+            const bytesNeeded = Math.ceil(bitsNeeded / 8);
+            const mask = Math.pow(2, bitsNeeded) - 1;
+            
+            // 重试直到获得一个在范围内的随机数（避免模运算偏差）
+            let randomValue;
+            do {
+                const randomBytes = new Uint8Array(bytesNeeded);
+                window.crypto.getRandomValues(randomBytes);
+                
+                randomValue = 0;
+                for (let i = 0; i < bytesNeeded; i++) {
+                    randomValue = (randomValue << 8) | randomBytes[i];
+                }
+                
+                randomValue &= mask;
+            } while (randomValue >= max);
+            
+            return randomValue;
+        }
+
         // 生成密码
         function generatePassword() {
             const length = parseInt(lengthSlider.value);
@@ -405,31 +431,31 @@
             // 构建字符集并确保至少包含每个选中类型的一个字符
             if (uppercaseCheck.checked) {
                 charset += UPPERCASE;
-                guaranteedChars.push(UPPERCASE[Math.floor(Math.random() * UPPERCASE.length)]);
+                guaranteedChars.push(UPPERCASE[getRandomInt(UPPERCASE.length)]);
             }
             if (lowercaseCheck.checked) {
                 charset += LOWERCASE;
-                guaranteedChars.push(LOWERCASE[Math.floor(Math.random() * LOWERCASE.length)]);
+                guaranteedChars.push(LOWERCASE[getRandomInt(LOWERCASE.length)]);
             }
             if (numbersCheck.checked) {
                 charset += NUMBERS;
-                guaranteedChars.push(NUMBERS[Math.floor(Math.random() * NUMBERS.length)]);
+                guaranteedChars.push(NUMBERS[getRandomInt(NUMBERS.length)]);
             }
             if (symbolsCheck.checked) {
                 charset += SYMBOLS;
-                guaranteedChars.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+                guaranteedChars.push(SYMBOLS[getRandomInt(SYMBOLS.length)]);
             }
 
             // 如果没有选中任何选项，默认使用小写字母
             if (charset === '') {
                 charset = LOWERCASE;
-                guaranteedChars.push(LOWERCASE[Math.floor(Math.random() * LOWERCASE.length)]);
+                guaranteedChars.push(LOWERCASE[getRandomInt(LOWERCASE.length)]);
             }
 
             // 生成剩余字符
             const remainingLength = length - guaranteedChars.length;
             for (let i = 0; i < remainingLength; i++) {
-                const randomIndex = Math.floor(Math.random() * charset.length);
+                const randomIndex = getRandomInt(charset.length);
                 guaranteedChars.push(charset[randomIndex]);
             }
 
@@ -443,11 +469,11 @@
             updateStrength(password);
         }
 
-        // 打乱数组
+        // 打乱数组（使用Fisher-Yates洗牌算法，密码学安全版本）
         function shuffleArray(array) {
             const newArray = [...array];
             for (let i = newArray.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
+                const j = getRandomInt(i + 1);
                 [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
             }
             return newArray;
